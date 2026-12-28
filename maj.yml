@@ -1,0 +1,33 @@
+name: Keep Repository Active
+
+on:
+  schedule:
+    # Tous les 1er et 15 du mois à 03h17 UTC
+    - cron: '17 3 1,15 * *'
+
+  # Permet un lancement manuel
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update activity timestamp
+        run: |
+          date -u +"%Y-%m-%d %H:%M:%S UTC" > .github/last-activity.txt
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add .github/last-activity.txt
+          git commit -m "chore: keep repository active"
+          git push
